@@ -126,7 +126,7 @@ TEST_F(ParquetReaderTest, createFormatOptions) {
   EXPECT_EQ(parquetOptions->footerMemoryTrackingThreshold(), 1);
 }
 
-TEST_F(ParquetReaderTest, compressedDictionaryValues) {
+TEST_F(ParquetReaderTest, dictionaryValues) {
   constexpr int32_t kRows = 4'096;
   const auto data = makeRowVector({
       makeFlatVector<int64_t>(kRows, [](auto i) { return i % 17 - 8; }),
@@ -145,7 +145,9 @@ TEST_F(ParquetReaderTest, compressedDictionaryValues) {
   for (auto codec :
        {CompressionKind::CompressionKind_SNAPPY,
         CompressionKind::CompressionKind_ZSTD,
-        CompressionKind::CompressionKind_GZIP}) {
+        CompressionKind::CompressionKind_GZIP,
+        CompressionKind::CompressionKind_LZ4,
+        CompressionKind::CompressionKind_NONE}) {
     SCOPED_TRACE(static_cast<int>(codec));
     dwio::common::WriterOptions options;
     options.compressionKind = codec;

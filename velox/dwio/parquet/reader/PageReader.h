@@ -267,6 +267,12 @@ class PageReader {
       uint32_t uncompressedSize,
       char* dest);
 
+  // Reads the dictionary page directly into 'dest', decompressing if needed.
+  void readDictionaryBytes(
+      char* dest,
+      int32_t numBytes,
+      const thrift::PageHeader& pageHeader);
+
   template <typename T>
   T readField(const char* FOLLY_NONNULL& ptr) {
     T data = folly::loadUnaligned<T>(ptr);
