@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#include "velox/exec/FixedPointLoop.h"
+#include "velox/exec/fixedpoint/FixedPointLoop.h"
 
 #include <folly/coro/BlockingWait.h>
 #include <folly/coro/FutureUtil.h>
@@ -34,14 +34,14 @@
 #include "velox/exec/Exchange.h"
 #include "velox/exec/ExchangeClient.h"
 #include "velox/exec/ExchangeWiring.h"
-#include "velox/exec/FixedPointSplit.h"
-#include "velox/exec/FixedPointStatNames.h"
 #include "velox/exec/HashTable.h"
 #include "velox/exec/MemoryReclaimer.h"
 #include "velox/exec/OperatorUtils.h"
 #include "velox/exec/RowContainer.h"
 #include "velox/exec/Split.h"
 #include "velox/exec/VectorHasher.h"
+#include "velox/exec/fixedpoint/FixedPointSplit.h"
+#include "velox/exec/fixedpoint/FixedPointStatNames.h"
 #include "velox/vector/DecodedVector.h"
 
 namespace facebook::velox::exec {
@@ -646,9 +646,10 @@ folly::coro::Task<void> FixedPointLoop::finalize() {
 folly::coro::Task<void> FixedPointLoop::initializeState() {
   for (const auto& declaration : node_->stateDeclarations()) {
     if (const auto* vector = declaration->as<VectorStateDeclaration>()) {
-      // Register the entry's append mode (from the declaration) so writing it
-      // accumulates or replaces accordingly.
-      state_->declareVector(vector->name(), vector->append());
+      // Register the entry's schema, which StateSource resolves column names
+      // against, and its append mode, so writing it accumulates or replaces
+      // accordingly.
+      state_->declareVector(vector->name(), vector->schema(), vector->append());
       if (vector->initialPlan() == nullptr) {
         state_->setVector(vector->name(), {});
         continue;
